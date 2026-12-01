@@ -9,18 +9,22 @@ const isCloudDatabase = Boolean(
     !process.env.DATABASE_URL.includes("127.0.0.1"),
 );
 
-// Strip sslmode=require from connection string for cloud DBs so pg's ssl: { rejectUnauthorized: false }
-// isn't overridden by pg-connection-string's strict verify-full alias.
-const connectionString = isCloudDatabase
+// 1. Strip sslmode=require so pg's ssl: { rejectUnauthorized: false } isn't overridden
+// 2. If using Supabase pooler on port 5432 (session mode, strict 15-conn limit), switch to 6543 (transaction mode)
+let connectionString = isCloudDatabase
   ? rawUrl.replace(/([?&])sslmode=[^&]+(&|$)/, (_, p1, p2) => (p2 === "&" ? p1 : ""))
   : rawUrl;
+
+if (connectionString.includes("pooler.supabase.com:5432")) {
+  connectionString = connectionString.replace("pooler.supabase.com:5432", "pooler.supabase.com:6543");
+}
 
 export const pool =
   globalForDatabase.leadoraPool ??
   new Pool({
     connectionString,
-    max: process.env.VERCEL ? 10 : 20,
-    idleTimeoutMillis: 60_000,
+    max: process.env.VERCEL ? 3 : 5,
+    idleTimeoutMillis: 15_000,
     connectionTimeoutMillis: 10_000,
     keepAlive: true,
     ssl: isCloudDatabase ? { rejectUnauthorized: false } : undefined,
