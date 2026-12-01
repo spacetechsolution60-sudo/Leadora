@@ -18,7 +18,9 @@ export function SignupForm({ invitationToken, initialError }: { invitationToken?
   const [error, setError] = useState(initialError || "");
   const [pending, startTransition] = useTransition();
 
-  function submit(formData: FormData) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     setError("");
     startTransition(async () => {
       const fullName = String(formData.get("full_name") || "").trim();
@@ -32,7 +34,11 @@ export function SignupForm({ invitationToken, initialError }: { invitationToken?
       });
 
       if (signUpError) {
-        setError(signUpError.message || "Failed to create account. Please try again.");
+        setError(
+          signUpError.message ||
+            signUpError.statusText ||
+            "Failed to create account. Check that DATABASE_URL (Session Pooler on Vercel) and BETTER_AUTH_SECRET are configured.",
+        );
         return;
       }
 
@@ -104,7 +110,7 @@ export function SignupForm({ invitationToken, initialError }: { invitationToken?
         </div>
       )}
 
-      <form className="grid gap-3.5" action={submit}>
+      <form className="grid gap-3.5" onSubmit={handleSubmit}>
         {mode === "company" && !invitationToken && (
           <div className="rounded-2xl border border-white/15 bg-white/8 p-3.5 space-y-3">
             <p className="text-[11px] font-bold uppercase tracking-wider text-blue-200">

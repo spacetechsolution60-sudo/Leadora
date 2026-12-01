@@ -25,7 +25,9 @@ export function LoginForm({ initialError, message }: { initialError?: string; me
 
   const activePortal = PORTAL_TABS.find((p) => p.id === portal) || PORTAL_TABS[0];
 
-  function submit(formData: FormData) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     setError("");
     startTransition(async () => {
       const { error: signInError } = await authClient.signIn.email({
@@ -33,7 +35,11 @@ export function LoginForm({ initialError, message }: { initialError?: string; me
         password: String(formData.get("password") || ""),
       });
       if (signInError) {
-        setError(signInError.message || "Failed to sign in. Please verify your credentials.");
+        setError(
+          signInError.message ||
+            signInError.statusText ||
+            "Failed to sign in. Please verify your credentials.",
+        );
         return;
       }
       router.replace(activePortal.redirectPath);
@@ -81,7 +87,7 @@ export function LoginForm({ initialError, message }: { initialError?: string; me
         </div>
       )}
 
-      <form className="grid gap-4" action={submit}>
+      <form className="grid gap-4" onSubmit={handleSubmit}>
         <div className="grid gap-1.5">
           <Label htmlFor="email" className="text-xs font-medium text-blue-100">
             {portal === "admin" ? "Company Admin Email" : portal === "accounts" ? "Accounts Login Email" : "Employee Email"}
