@@ -19,7 +19,7 @@ export default async function ProductsPage(props: {
   const q = searchParams?.q?.trim() || "";
 
   let sql = `SELECT * FROM public.products WHERE organization_id = $1`;
-  const params: any[] = [organization.id];
+  const params: unknown[] = [organization.id];
 
   if (q) {
     params.push(`%${q}%`);

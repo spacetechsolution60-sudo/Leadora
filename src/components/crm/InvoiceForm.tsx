@@ -26,6 +26,13 @@ interface LineItem {
 }
 
 export function InvoiceForm({ organization, products, contacts }: InvoiceFormProps) {
+  const [{ issueDateDefault, dueDateDefault }] = useState(() => {
+    const now = Date.now();
+    return {
+      issueDateDefault: new Date(now).toISOString().split("T")[0],
+      dueDateDefault: new Date(now + 15 * 86400000).toISOString().split("T")[0],
+    };
+  });
   const [items, setItems] = useState<LineItem[]>([
     {
       id: "item-1",
@@ -72,7 +79,7 @@ export function InvoiceForm({ organization, products, contacts }: InvoiceFormPro
     setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const updateItem = (index: number, field: keyof LineItem, value: any) => {
+  const updateItem = <K extends keyof LineItem>(index: number, field: K, value: LineItem[K]) => {
     setItems((prev) => {
       const copy = [...prev];
       copy[index] = { ...copy[index], [field]: value };
@@ -223,7 +230,7 @@ export function InvoiceForm({ organization, products, contacts }: InvoiceFormPro
               id="issue_date"
               name="issue_date"
               type="date"
-              defaultValue={new Date().toISOString().split("T")[0]}
+              defaultValue={issueDateDefault}
               className="text-sm"
             />
           </div>
@@ -233,7 +240,7 @@ export function InvoiceForm({ organization, products, contacts }: InvoiceFormPro
               id="due_date"
               name="due_date"
               type="date"
-              defaultValue={new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0]}
+              defaultValue={dueDateDefault}
               className="text-sm"
             />
           </div>

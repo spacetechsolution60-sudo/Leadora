@@ -29,7 +29,7 @@ export default async function FollowupsPage(props: {
   const filter = searchParams?.filter || "all";
 
   let sql = `SELECT * FROM public.sales_followups WHERE organization_id = $1`;
-  const params: any[] = [organization.id];
+  const params: unknown[] = [organization.id];
 
   if (filter === "pending") {
     sql += ` AND status = 'pending'`;

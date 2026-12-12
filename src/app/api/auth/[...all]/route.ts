@@ -11,8 +11,12 @@ function unavailable() {
   );
 }
 
+function isConfigured() {
+  return Boolean(process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("YOUR_PASSWORD"));
+}
+
 export async function GET(request: Request) {
-  if (!process.env.DATABASE_URL) return unavailable();
+  if (!isConfigured()) return unavailable();
   try {
     return await handlers.GET(request);
   } catch (err) {
@@ -25,7 +29,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!process.env.DATABASE_URL) return unavailable();
+  if (!isConfigured()) return unavailable();
   try {
     return await handlers.POST(request);
   } catch (err) {

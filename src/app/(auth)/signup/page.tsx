@@ -1,10 +1,26 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { SignupForm } from "@/components/auth/SignupForm";
+import { auth } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export default async function SignupPage(props: { searchParams: Promise<{ error?: string; invite?: string }> }) {
   const searchParams = await props.searchParams;
   const error = searchParams?.error;
   const invitationToken = searchParams?.invite;
+
+  if (!error && !invitationToken && process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("YOUR_PASSWORD")) {
+    let hasSession = false;
+    try {
+      const session = await auth.api.getSession({ headers: await headers() });
+      hasSession = Boolean(session?.user);
+    } catch {
+      // Allow signup page to render even if DB is unreachable
+    }
+    if (hasSession) redirect("/");
+  }
 
   return (
     <div className="glass-auth-bg relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 py-10">

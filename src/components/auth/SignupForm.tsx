@@ -45,7 +45,7 @@ export function SignupForm({ invitationToken, initialError }: { invitationToken?
       if (invitationToken) {
         try {
           await acceptWorkspaceInvitation(invitationToken);
-          router.replace("/");
+          window.location.assign("/");
         } catch (invitationError) {
           setError(invitationError instanceof Error ? invitationError.message : "Could not accept this invitation.");
           router.refresh();
@@ -59,17 +59,15 @@ export function SignupForm({ invitationToken, initialError }: { invitationToken?
             phone: String(formData.get("company_phone") || ""),
             taxId: String(formData.get("tax_id") || ""),
           });
-          router.replace("/");
+          window.location.assign("/");
         } catch (regErr) {
           setError(regErr instanceof Error ? regErr.message : "Account created, please complete company setup.");
-          router.replace("/onboarding");
+          window.location.assign("/onboarding");
           return;
         }
       } else {
-        router.replace("/onboarding");
+        window.location.assign("/onboarding");
       }
-
-      router.refresh();
     });
   }
 

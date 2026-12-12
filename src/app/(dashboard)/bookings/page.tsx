@@ -38,7 +38,7 @@ export default async function BookingsPage(props: {
   const filterStatus = searchParams?.status || "all";
 
   let sql = `SELECT * FROM public.bookings WHERE organization_id = $1`;
-  const params: any[] = [organization.id];
+  const params: unknown[] = [organization.id];
 
   if (filterStatus !== "all") {
     params.push(filterStatus);

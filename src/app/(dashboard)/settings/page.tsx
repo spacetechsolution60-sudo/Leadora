@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getWorkspaceContext, isPlatformAdmin } from "@/lib/crm/server";
+import { getWorkspaceContext } from "@/lib/crm/server";
 import { updateBusinessProfile } from "@/lib/crm/business-actions";
 import { BUSINESS_TYPES } from "@/lib/crm/types";
 import { CompanyLogoField } from "@/components/crm/CompanyLogoField";
@@ -27,9 +27,15 @@ import { CompanyLogoField } from "@/components/crm/CompanyLogoField";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const { user, membership, organization } = await getWorkspaceContext();
-  const isAdmin = isPlatformAdmin(user.email);
-  const dbConnected = Boolean(process.env.DATABASE_URL);
+  const { membership, organization } = await getWorkspaceContext();
+  const rawDbUrl = process.env.DATABASE_URL || "";
+  const dbConnected = Boolean(rawDbUrl && !rawDbUrl.includes("YOUR_PASSWORD"));
+  let dbHost = "localhost";
+  try {
+    if (rawDbUrl) dbHost = new URL(rawDbUrl).hostname;
+  } catch {
+    dbHost = "configured";
+  }
 
   return (
     <div className="flex flex-col gap-6 max-w-5xl">
@@ -167,8 +173,6 @@ export default async function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <CompanyLogoField initialLogoUrl={organization.logo_url} />
-
             <div className="space-y-1.5 sm:col-span-1">
               <Label htmlFor="bank_name" className="text-xs font-semibold text-slate-700">Bank Name</Label>
               <Input
@@ -227,8 +231,6 @@ export default async function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <CompanyLogoField initialLogoUrl={organization.logo_url} />
-
             <div className="space-y-1.5 sm:col-span-1">
               <Label htmlFor="currency" className="text-xs font-semibold text-slate-700">Operating Currency</Label>
               <select
@@ -327,7 +329,7 @@ export default async function SettingsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Database className="h-5 w-5 text-blue-600" />
-              <CardTitle className="text-base text-slate-800">Supabase PostgreSQL Cloud Database</CardTitle>
+              <CardTitle className="text-base text-slate-800">PostgreSQL Database Connection</CardTitle>
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -339,22 +341,22 @@ export default async function SettingsPage() {
             </span>
           </div>
           <CardDescription>
-            Connected to Supabase managed PostgreSQL (`db.usdjtecoflgacmqyzprl.supabase.co`) with persistent warm pooling.
+            Connected to PostgreSQL (<span className="font-mono">{dbHost}</span>) with persistent connection pooling.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-slate-600 space-y-2">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="rounded-lg bg-white border border-slate-200 p-2.5">
-              <span className="text-slate-400 block">Project Ref</span>
-              <span className="font-semibold text-slate-800 font-mono">usdjtecoflgacmqyzprl</span>
+              <span className="text-slate-400 block">Database Host</span>
+              <span className="font-semibold text-slate-800 font-mono truncate block">{dbHost}</span>
             </div>
             <div className="rounded-lg bg-white border border-slate-200 p-2.5">
               <span className="text-slate-400 block">Engine</span>
-              <span className="font-semibold text-slate-800">PostgreSQL 17</span>
+              <span className="font-semibold text-slate-800">PostgreSQL</span>
             </div>
             <div className="rounded-lg bg-white border border-slate-200 p-2.5">
               <span className="text-slate-400 block">Connection Pool</span>
-              <span className="font-semibold text-slate-800">Active (Warm)</span>
+              <span className="font-semibold text-slate-800">{dbConnected ? "Active" : "Not Configured"}</span>
             </div>
             <div className="rounded-lg bg-white border border-slate-200 p-2.5">
               <span className="text-slate-400 block">Workspace Role</span>

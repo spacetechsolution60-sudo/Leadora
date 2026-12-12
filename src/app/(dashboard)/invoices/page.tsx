@@ -22,7 +22,7 @@ export default async function InvoicesPage(props: {
     FROM public.invoices i
     WHERE i.organization_id = $1
   `;
-  const params: any[] = [organization.id];
+  const params: unknown[] = [organization.id];
 
   if (q) {
     params.push(`%${q}%`);

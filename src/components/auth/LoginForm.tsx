@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ShieldCheck, UserCheck, Calculator, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,15 @@ const PORTAL_TABS: Array<{ id: LoginPortal; label: string; subtitle: string; red
   { id: "accounts", label: "Accounts", subtitle: "Quotations, Invoices & Billing", redirectPath: "/invoices" },
 ];
 
+function formatAuthError(message?: string, statusText?: string) {
+  const raw = message || statusText || "Failed to sign in. Please verify your credentials.";
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|tenant\/user|getaddrinfo/i.test(raw)) {
+    return `Database connection error (${raw}). Please verify DATABASE_URL in .env.local or deployment environment variables.`;
+  }
+  return raw;
+}
+
 export function LoginForm({ initialError, message }: { initialError?: string; message?: string }) {
-  const router = useRouter();
   const [portal, setPortal] = useState<LoginPortal>("admin");
   const [error, setError] = useState(initialError || "");
   const [pending, startTransition] = useTransition();
@@ -30,20 +36,19 @@ export function LoginForm({ initialError, message }: { initialError?: string; me
     const formData = new FormData(e.currentTarget);
     setError("");
     startTransition(async () => {
-      const { error: signInError } = await authClient.signIn.email({
-        email: String(formData.get("email") || "").trim(),
-        password: String(formData.get("password") || ""),
-      });
-      if (signInError) {
-        setError(
-          signInError.message ||
-            signInError.statusText ||
-            "Failed to sign in. Please verify your credentials.",
-        );
-        return;
+      try {
+        const { error: signInError } = await authClient.signIn.email({
+          email: String(formData.get("email") || "").trim().toLowerCase(),
+          password: String(formData.get("password") || ""),
+        });
+        if (signInError) {
+          setError(formatAuthError(signInError.message, signInError.statusText));
+          return;
+        }
+        window.location.assign(activePortal.redirectPath);
+      } catch (err) {
+        setError(formatAuthError(err instanceof Error ? err.message : undefined));
       }
-      router.replace(activePortal.redirectPath);
-      router.refresh();
     });
   }
 

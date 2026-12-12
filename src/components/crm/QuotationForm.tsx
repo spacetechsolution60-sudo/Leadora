@@ -26,6 +26,13 @@ interface LineItem {
 }
 
 export function QuotationForm({ organization, products, contacts }: QuotationFormProps) {
+  const [{ issueDateDefault, validUntilDefault }] = useState(() => {
+    const now = Date.now();
+    return {
+      issueDateDefault: new Date(now).toISOString().split("T")[0],
+      validUntilDefault: new Date(now + 30 * 86400000).toISOString().split("T")[0],
+    };
+  });
   const [items, setItems] = useState<LineItem[]>([
     {
       id: "item-1",
@@ -72,7 +79,7 @@ export function QuotationForm({ organization, products, contacts }: QuotationFor
     setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const updateItem = (index: number, field: keyof LineItem, value: any) => {
+  const updateItem = <K extends keyof LineItem>(index: number, field: K, value: LineItem[K]) => {
     setItems((prev) => {
       const copy = [...prev];
       copy[index] = { ...copy[index], [field]: value };
@@ -221,7 +228,7 @@ export function QuotationForm({ organization, products, contacts }: QuotationFor
               id="issue_date"
               name="issue_date"
               type="date"
-              defaultValue={new Date().toISOString().split("T")[0]}
+              defaultValue={issueDateDefault}
               className="text-sm"
             />
           </div>
@@ -231,7 +238,7 @@ export function QuotationForm({ organization, products, contacts }: QuotationFor
               id="valid_until"
               name="valid_until"
               type="date"
-              defaultValue={new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0]}
+              defaultValue={validUntilDefault}
               className="text-sm"
             />
           </div>

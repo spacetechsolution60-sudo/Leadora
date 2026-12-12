@@ -22,7 +22,7 @@ export default async function QuotationsPage(props: {
     FROM public.quotations q
     WHERE q.organization_id = $1
   `;
-  const params: any[] = [organization.id];
+  const params: unknown[] = [organization.id];
 
   if (q) {
     params.push(`%${q}%`);
